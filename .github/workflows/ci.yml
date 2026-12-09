@@ -1,5 +1,9 @@
 name: Quality checks
-on: [push, pull_request]
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 jobs:
   backend:
     runs-on: ubuntu-latest
@@ -39,9 +43,21 @@ jobs:
       - run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
         working-directory: frontend
       - run: python -m scripts.create_sample_plan
+      - name: Provision official research data
+        run: |
+          python -m scripts.ingest_nbi --research-size 50000 --seed 57
+          python -m ml.train
+          BRIDGE_REAL_DATA_TEST=1 python -m pytest -q
       - run: uvicorn backend.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &
       - run: pnpm dev > /tmp/frontend.log 2>&1 &
         working-directory: frontend
-      - run: for i in $(seq 1 60); do curl -fsS http://127.0.0.1:3000/analyze && break; sleep 2; done
-      - run: pnpm exec playwright test
+      - name: Wait for the frontend and API
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/api/health; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/backend.log /tmp/frontend.log
+          exit 1
+      - run: BRIDGE_REAL_DATA_TEST=1 pnpm exec playwright test
         working-directory: frontend

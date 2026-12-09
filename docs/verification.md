@@ -1,16 +1,25 @@
-# Local verification
+# Upgrade verification
 
-Verified on Windows, October 8, 2026, using Python 3.12 and the locked frontend dependencies.
+## Reproducible data and research run
 
-- Official 2025 archive downloaded and actual headers/rows parsed; 624,193 source rows checked.
-- SQLite contains 20,000 unique bridges, 20,000 inspection rows and 20,000 provenance-linked training samples: 10,000 Poor, 5,000 Fair, 5,000 Good.
-- Random Forest and histogram gradient boosting fitted on real records. Random Forest selected using validation PR-AUC. Full held-out evaluation is in `evaluation.json`.
-- 27 Python tests passed, including real database counts/provenance, model inference, duplicate-free split membership, source-format parsing, leakage prevention, units, upload validation, rotated PDF coordinates, state editing and exported PDF/CSV reports.
-- Python lint passed.
-- Frontend type checking, overlay unit test and production build passed.
-- Two Chrome end-to-end tests passed: upload, evidence overlays, zoom/resize pixel alignment, persisted review status, no-information state, annotated export and five-page navigation.
-- Dashboard and annotation screenshots inspected visually; stored in this directory.
+- SHA-256 matched the official archive used in the original experiment.
+- Parsed 624,193 source records and imported the 50,000-record seed-57 sample. Compared the saved original 20,000 IDs with the new split IDs and found zero overlap. The fresh test contains 5,000 unique bridges.
+- Fitted ten candidates and checked the calibration and cutoff choices on disjoint partitions before evaluating test predictions.
+- Recomputed the fixed test and confidence intervals from saved predictions. Also recomputed archived metrics from the older saved prediction array. The earlier and current studies use different cohorts and class weights.
+- Measured about 86 seconds for the fresh experiment with two worker threads on the verification machine. The threshold simulator performs no network call per slider change. Network throughput, container size and concurrent load were outside this verification.
 
-Container launch was not exercised because Docker is not installed in the execution environment. PostgreSQL was not available; compatibility is implemented at the SQLAlchemy schema/driver level but is not integration-tested. GitHub Actions is provided but has not run remotely. No authorized GitHub destination was supplied and GitHub CLI was unavailable, so nothing was pushed.
+## Checks
 
-No structural-engineering validation was performed. At threshold 0.5, recall is only 0.1045. This software must not be used to clear a bridge of possible defects or determine safety. Image-only plans receive an unsupported-text state; OCR and engineering calculation modules are not implemented.
+| Check | Result |
+|---|---|
+| Python, including real ingest and artifact assertions | 32 tests passed |
+| Ruff | Passed |
+| Frontend formatting, TypeScript and Vitest | Passed. The Windows formatting check used automatic end-of-line detection. Three Vitest tests passed. |
+| Next.js production build | Passed, with nine static pages generated |
+| Chrome with built Next.js files and real in-process FastAPI | Verified threshold input, confusion matrix, chart marker, small-screen width, model comparison, prediction, architecture rendering, paginated inventory, PDF upload, finding overlays, edits and annotated PDF download. Captured screenshots from the verified build. |
+| Standard Playwright using local HTTP servers | Local loopback timed out. The repository check uses actual HTTP services on the hosted runner. |
+| Docker Compose startup | Docker was unavailable on the verification machine. Container startup remains unverified. |
+
+The Python coverage includes PDF size and type validation, evidence extraction, findings persistence, annotation coordinates and report exports. The new Chrome checks used the production static build and a local Playwright request adapter, which exercises rendering and API behavior through a distinct transport.
+
+Environment used for the local checks: Python 3.12, scikit-learn 1.9.1, Node.js 24 and the recovered frontend dependencies. The supported setup uses the checked-in lockfile and Node.js 22. [Machine-readable results](evaluation.json)
