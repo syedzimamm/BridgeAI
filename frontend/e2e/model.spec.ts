@@ -65,12 +65,21 @@ test("real threshold data, curves, comparisons and prediction", async ({
   });
 
   await page.setViewportSize({ width: 390, height: 844 });
-  await expect(
-    page.getByRole("img", { name: "Recall versus Precision" }),
-  ).toBeVisible();
-  expect(
-    await page.evaluate(() => document.documentElement.scrollWidth),
-  ).toBeLessThanOrEqual(390);
+  const chart = page.getByRole("img", { name: "Recall versus Precision" });
+  await expect(chart).toBeVisible();
+  await expect
+    .poll(() =>
+      chart.evaluate((container) => {
+        const svg = container.querySelector("svg.recharts-surface");
+        return (
+          !!svg && svg.getBoundingClientRect().width <= container.clientWidth
+        );
+      }),
+    )
+    .toBe(true);
+  await expect
+    .poll(() => page.evaluate(() => document.documentElement.scrollWidth))
+    .toBeLessThanOrEqual(390);
   await page.setViewportSize({ width: 1280, height: 960 });
   await page.getByRole("button", { name: "Comparisons", exact: true }).click();
   const candidates = page.locator("section").filter({

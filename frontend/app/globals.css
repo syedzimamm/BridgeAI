@@ -1118,6 +1118,9 @@ li {
   max-width: 250px;
   margin-bottom: 12px;
 }
+.threshold-chart [role="img"] {
+  overflow: hidden;
+}
 .model-panel .chart-tooltip {
   background: #181a26;
   border: 1px solid #665c85;
