@@ -1,6 +1,6 @@
 "use client";
 import dynamic from "next/dynamic";
-import { useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { UploadCloud, Check, FileSearch } from "lucide-react";
 import { api, Finding, Plan, Score } from "@/lib/api";
 import { Downloads, ErrorBox, PageTitle, Empty } from "@/components/Common";
@@ -27,7 +27,7 @@ export default function Analyze() {
     [context, setContext] = useState("unknown"),
     [score, setScore] = useState<Score>();
   const input = useRef<HTMLInputElement>(null);
-  async function load(p: Plan) {
+  const load = useCallback((p: Plan, reviewFindings: Finding[]) => {
     setPlan(p);
     setScore(p.score || undefined);
     setConfirmed(false);
@@ -41,15 +41,27 @@ export default function Analyze() {
       if (v !== null) initial[k] = String(v);
     }
     setValues(initial);
-    setFindings(await api<Finding[]>(`/plans/${p.id}/findings`));
-  }
+    setFindings(reviewFindings);
+  }, []);
   useEffect(() => {
     const id = new URLSearchParams(window.location.search).get("id");
-    if (id)
-      api<Plan>(`/plans/${id}`)
-        .then(load)
-        .catch((e) => setError(e.message));
-  }, []);
+    if (!id) return;
+    let active = true;
+    setBusy(true);
+    api<{ plan: Plan; findings: Finding[] }>(`/reports/${id}`)
+      .then((review) => {
+        if (active) load(review.plan, review.findings);
+      })
+      .catch((error) => {
+        if (active) setError(error.message);
+      })
+      .finally(() => {
+        if (active) setBusy(false);
+      });
+    return () => {
+      active = false;
+    };
+  }, [load]);
   async function upload(file?: File) {
     if (!file) return;
     setError("");
@@ -61,9 +73,14 @@ export default function Analyze() {
     try {
       const form = new FormData();
       form.append("file", file);
-      await load(
-        await api<Plan>("/plans/upload", { method: "POST", body: form }),
+      const uploaded = await api<Plan>("/plans/upload", {
+        method: "POST",
+        body: form,
+      });
+      const reviewFindings = await api<Finding[]>(
+        `/plans/${uploaded.id}/findings`,
       );
+      load(uploaded, reviewFindings);
     } catch (e) {
       setError((e as Error).message);
     } finally {
@@ -125,7 +142,7 @@ export default function Analyze() {
         className={`upload ${drag ? "drag" : ""} ${plan ? "compact" : ""}`}
         onClick={() => !busy && input.current?.click()}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
+          if (!busy && (e.key === "Enter" || e.key === " ")) {
             e.preventDefault();
             input.current?.click();
           }
