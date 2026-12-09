@@ -1,3 +1,4 @@
+from functools import lru_cache
 import csv
 import io
 import json
@@ -20,6 +21,8 @@ from backend.schemas import (
     BridgeDetail,
     Overview,
     ModelMetrics,
+    ResearchEvaluation,
+    ScoreResult,
     Unavailable,
     Report,
 )
@@ -228,10 +231,41 @@ def bridge_detail(ident: str):
         return dict(bridge=dict(row), inspections=[dict(r) for r in inspection], source=dict(source))
 
 
+@lru_cache(maxsize=4)
+def read_model_json(path, modified_ns):
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+def model_json(filename):
+    path = db.DATA / "model" / filename
+    try:
+        return read_model_json(path, path.stat().st_mtime_ns)
+    except FileNotFoundError:
+        return None
+
+
 @app.get("/api/model/metrics", response_model=ModelMetrics | Unavailable)
 def metrics():
-    path = db.DATA / "model" / "metrics.json"
-    return json.loads(path.read_text()) if path.exists() else dict(state="Model unavailable")
+    return model_json("metrics.json") or dict(state="Model unavailable")
+
+
+@app.get("/api/model/evaluation", response_model=ResearchEvaluation | Unavailable)
+def model_evaluation():
+    metadata = model_json("metrics.json")
+    research = model_json("research.json")
+    if not metadata or not research or metadata["id"] != research["id"]:
+        return dict(state="Run research ingestion and training to generate threshold and comparison data.")
+    return research
+
+
+@app.post("/api/model/predict", response_model=ScoreResult, response_model_exclude_none=True)
+def model_predict(payload: AnalyzeRequest):
+    try:
+        values = validate_features(payload.values, payload.units)
+    except (ValueError, TypeError) as error:
+        raise HTTPException(422, str(error)) from error
+    return score(values, payload.confirmed, payload.context)
+
 
 
 @app.get("/api/reports/{ident}", response_model=Report)

@@ -99,7 +99,18 @@ export type Bridge = {
   width_m: number | null;
 };
 export type Evaluation = {
-  precision: number;
+  precision: number | null;
+  accuracy?: number | null;
+  balanced_accuracy?: number | null;
+  specificity?: number | null;
+  false_positive_rate?: number | null;
+  false_negative_rate?: number | null;
+  roc_auc?: number | null;
+  log_loss?: number | null;
+  mcc?: number | null;
+  threshold?: number | null;
+  training_seconds?: number | null;
+  inference_ms_per_1000?: number | null;
   recall: number;
   f1: number;
   pr_auc: number;
@@ -113,7 +124,10 @@ export type Evaluation = {
 };
 export type Metrics = {
   state?: string;
+  id: string;
   winner: string;
+  bounds?: Record<string, [number, number]>;
+  categories?: Record<string, string[]>;
   test: Evaluation;
   importance: Record<string, number>;
   splits: Record<string, number>;

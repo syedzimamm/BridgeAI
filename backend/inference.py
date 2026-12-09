@@ -1,7 +1,15 @@
+from functools import lru_cache
+
 import joblib
 import pandas as pd
 from backend.db import DATA
 from ml.features import FEATURES, NUMERIC, CATEGORICAL
+
+
+@lru_cache(maxsize=1)
+def load_model(artifact, modified_ns):
+    # The artifact is created by local training, never taken from an upload.
+    return joblib.load(artifact)
 
 
 def score(values, confirmed, context):
@@ -16,15 +24,17 @@ def score(values, confirmed, context):
             reason="The model supports existing bridges with inventory-equivalent inputs as of 2025, not proposed designs.",
         )
     artifact = DATA / "model" / "pipeline.joblib"
-    if not artifact.exists():
+    try:
+        bundle = load_model(artifact, artifact.stat().st_mtime_ns)
+    except FileNotFoundError:
         return dict(state="Model unavailable", reason="Ingest official data and train the local model first.")
-    bundle = joblib.load(artifact)  # Only administrator-created local artifacts; never user uploads.
     meta = bundle["metadata"]
     outside = [f for f in NUMERIC if not meta["bounds"][f][0] <= values[f] <= meta["bounds"][f][1]]
     outside += [f for f in CATEGORICAL if values[f] not in meta["categories"][f]]
     if outside:
         return dict(state="Unsupported input", reason="Outside training support: " + ", ".join(outside))
-    p = float(bundle["model"].predict_proba(pd.DataFrame([values], columns=FEATURES))[0, 1])
+    frame = pd.DataFrame([values], columns=pd.Index(FEATURES, dtype=object))
+    p = float(bundle["model"].predict_proba(frame)[0, 1])
     return dict(
         state="Association estimate",
         probability=p,

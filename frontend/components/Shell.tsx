@@ -10,6 +10,7 @@ import {
   BrainCircuit,
   Files,
   ScanLine,
+  Workflow,
 } from "lucide-react";
 const links = [
   ["/", "Overview", LayoutDashboard],
@@ -17,6 +18,7 @@ const links = [
   ["/bridges", "Bridge Database", Database],
   ["/model", "AI Model", BrainCircuit],
   ["/reports", "Reports", Files],
+  ["/architecture", "Architecture", Workflow],
 ] as const;
 export default function Shell({ children }: { children: React.ReactNode }) {
   const path = usePathname();

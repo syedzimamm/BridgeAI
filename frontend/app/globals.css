@@ -1037,3 +1037,100 @@ li {
     font-size: 10px;
   }
 }
+
+/* Model evaluation keeps data tables scrollable without widening the page. */
+.model-sections,
+.model-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: 12px;
+  margin: 0 0 16px;
+}
+.model-controls {
+  margin-top: 16px;
+}
+.model-sections [aria-pressed="true"] {
+  border-color: #ae9aff;
+  color: #ded4ff;
+}
+.model-panel h2 {
+  margin: 0 0 10px;
+  font-size: 1.2rem;
+}
+.model-panel p,
+.model-panel dd {
+  line-height: 1.55;
+}
+.model-panel dt {
+  font-weight: 650;
+  margin-top: 12px;
+}
+.model-panel dd {
+  margin: 4px 0 12px;
+}
+.model-panel summary {
+  cursor: pointer;
+  margin: 12px 0;
+}
+.model-panel caption {
+  text-align: left;
+  padding: 8px 0;
+}
+.model-metrics {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+  gap: 10px;
+  margin: 16px 0;
+}
+.model-metrics .stat strong {
+  font-size: 1.4rem;
+}
+.model-evaluation-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+}
+.model-evaluation-grid > * {
+  min-width: 0;
+}
+.model-table {
+  overflow-x: auto;
+  margin-bottom: 12px;
+}
+.model-table th,
+.model-table td {
+  white-space: nowrap;
+}
+.model-panel input:not([type="checkbox"]),
+.model-panel select {
+  width: 100%;
+}
+.model-panel input[type="range"] {
+  accent-color: #ae9aff;
+  display: block;
+  min-height: 40px;
+}
+.model-panel label {
+  display: block;
+}
+.model-sort {
+  max-width: 250px;
+  margin-bottom: 12px;
+}
+.model-panel .chart-tooltip {
+  background: #181a26;
+  border: 1px solid #665c85;
+  padding: 10px;
+  color: #f1eef8;
+}
+.architecture-svg {
+  width: 100%;
+  min-height: 240px;
+  max-height: 620px;
+}
+@media (max-width: 1050px) {
+  .model-evaluation-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

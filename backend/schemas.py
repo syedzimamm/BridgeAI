@@ -116,7 +116,7 @@ class CalibrationBin(BaseModel):
 
 
 class Evaluation(BaseModel):
-    precision: float
+    precision: float | None
     recall: float
     f1: float
     pr_auc: float
@@ -124,6 +124,74 @@ class Evaluation(BaseModel):
     confusion_matrix: list[list[int]]
     calibration: list[CalibrationBin]
     confusion_matrix_note: str
+    threshold: float | None = None
+    accuracy: float | None = None
+    balanced_accuracy: float | None = None
+    specificity: float | None = None
+    false_positive_rate: float | None = None
+    false_negative_rate: float | None = None
+    roc_auc: float | None = None
+    log_loss: float | None = None
+    mcc: float | None = None
+    training_seconds: float | None = None
+    inference_ms_per_1000: float | None = None
+
+
+class ThresholdPoint(BaseModel):
+    threshold: float
+    accuracy: float
+    balanced_accuracy: float
+    precision: float | None
+    recall: float
+    f1: float
+    specificity: float
+    false_positive_rate: float
+    false_negative_rate: float
+    confusion_matrix: list[list[int]]
+
+
+class PrecisionRecallPoint(BaseModel):
+    recall: float
+    precision: float
+    threshold: float | None
+    f1: float | None
+
+
+class RocPoint(BaseModel):
+    fpr: float
+    recall: float
+
+
+class CurveSet(BaseModel):
+    pr: list[PrecisionRecallPoint]
+    roc: list[RocPoint]
+
+
+class Subgroup(BaseModel):
+    n: int
+    positive: int
+    metrics: dict[str, Any] | None
+
+
+class ResearchEvaluation(BaseModel):
+    id: str
+    threshold: float
+    prevalence: float
+    average_precision: float
+    selected_calibration: Literal["uncalibrated", "sigmoid", "isotonic"]
+    calibration_comparison: dict[str, Evaluation]
+    sweep: list[ThresholdPoint]
+    curves: dict[str, CurveSet]
+    final_comparison: dict[str, Evaluation]
+    subgroups: dict[str, dict[str, Subgroup]]
+
+
+class ScoreResult(BaseModel):
+    state: str
+    reason: str
+    probability: float | None = None
+    model_id: str | None = None
+    uncertainty: str | None = None
 
 
 class ModelMetrics(BaseModel):

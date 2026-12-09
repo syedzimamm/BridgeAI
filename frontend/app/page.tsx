@@ -1,12 +1,6 @@
 "use client";
 import Link from "next/link";
-import {
-  ArrowUpRight,
-  Database,
-  ShieldCheck,
-  ScanLine,
-  ArrowRight,
-} from "lucide-react";
+import { ArrowUpRight, Database, ShieldCheck, ScanLine } from "lucide-react";
 import {
   ResponsiveContainer,
   BarChart,
@@ -18,6 +12,7 @@ import {
 } from "recharts";
 import { useData, Overview, Metrics } from "@/lib/api";
 import { PageTitle, ErrorBox, Empty } from "@/components/Common";
+import { modelName } from "@/lib/model";
 export default function Home() {
   const { data, error } = useData<Overview>("/overview");
   const model = useData<Metrics>("/model/metrics");
@@ -38,52 +33,6 @@ export default function Home() {
         }
       />
       <ErrorBox error={error} />
-      <section className="hero">
-        <div>
-          <span className="badge purple">
-            DOCUMENT REVIEW + INVENTORY RESEARCH
-          </span>
-          <h2>
-            Every detail deserves
-            <br />a closer look.
-          </h2>
-          <p>
-            Turn bridge plans into a traceable review.
-            <br />
-            Find the evidence, inspect the context, make an informed decision.
-          </p>
-          <Link href="/analyze" className="hero-link">
-            Start document review <ArrowRight size={18} />
-          </Link>
-        </div>
-        <div className="bridge-art" aria-hidden="true">
-          <svg viewBox="0 0 520 240">
-            <defs>
-              <linearGradient id="beam">
-                <stop stopColor="#7761d7" />
-                <stop offset="1" stopColor="#c5b8ff" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M20 174L485 90M20 185L485 101M80 164L80 222M229 137L229 195M400 106L400 164"
-              stroke="url(#beam)"
-              strokeWidth="6"
-            />
-            <path
-              d="M55 168L140 73L220 139L300 45L389 109L469 15M140 73L140 153M300 45L300 124M469 15L469 94M55 168L220 139L389 109L469 94"
-              fill="none"
-              stroke="#a991ff"
-              strokeWidth="3"
-            />
-            <path d="M30 209L489 126M95 231L512 155" stroke="#342951" />
-            <circle cx="300" cy="45" r="8" fill="#c3acff" />
-            <circle cx="220" cy="139" r="8" fill="#c3acff" />
-          </svg>
-          <div className="art-caption">
-            <span /> EVIDENCE-LED ANALYSIS
-          </div>
-        </div>
-      </section>
       <section className="stats">
         <div className="stat">
           <Database />
@@ -107,6 +56,21 @@ export default function Home() {
           </strong>
           <small>Weighted to source prevalence</small>
         </div>
+      </section>
+      <section className="panel model-panel">
+        <h2>Inventory model</h2>
+        {model.data?.test ? (
+          <p>
+            {modelName(model.data.winner)} · model version{" "}
+            <code>{model.data.id}</code> ·{" "}
+            <Link href="/model">Open evaluation</Link>
+          </p>
+        ) : (
+          <p>
+            {model.error ||
+              "Model results become available after research training."}
+          </p>
+        )}
       </section>
       <div className="grid-two">
         <section className="panel">
