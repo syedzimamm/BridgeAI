@@ -5,6 +5,7 @@ import csv
 import hashlib
 import io
 import json
+import math
 import random
 import urllib.request
 import zipfile
@@ -15,6 +16,9 @@ from backend.db import connect, bridges, inspections, samples, provenance, now
 
 URL = "https://www.fhwa.dot.gov/bridge/nbi/2025Del.zip"
 VINTAGE = 2025
+OFFICIAL_SHA256 = "4c54c1fb2455ce427f66b2ec306d9aa1665df006c86291cebbe9d8ac8ec54f88"
+LEGACY_SIZES = {"Poor": 10000, "Fair": 5000, "Good": 5000}
+RESEARCH_SIZES = (20000, 50000, 100000)
 FIELDS = {
     "year_built": "YEAR_BUILT_027",
     "length_m": "STRUCTURE_LEN_MT_049",
@@ -62,7 +66,7 @@ def number(value):
     if not value:
         return None
     result = float(value)
-    if result < 0 or result != result:
+    if result < 0 or not math.isfinite(result):
         raise ValueError(f"Invalid numeric field: {value}")
     return result
 
@@ -97,7 +101,16 @@ def rows(archive):
                     yield {k: v.strip() for k, v in row.items()}, member, i
 
 
-def ingest(archive, engine, seed=42):
+def exclude_legacy_sample(groups):
+    """Reconstruct the published seed-42 sample before drawing any research rows."""
+    legacy_rng = random.Random(42)
+    for label, size in LEGACY_SIZES.items():
+        ordered = sorted(groups[label], key=lambda row: row[0]["id"])
+        reserved = {row[0]["id"] for row in legacy_rng.sample(ordered, size)}
+        groups[label] = [row for row in ordered if row[0]["id"] not in reserved]
+
+
+def ingest(archive, engine, seed=42, research_size=None):
     groups = defaultdict(list)
     seen = set()
     duplicates = set()
@@ -142,16 +155,27 @@ def ingest(archive, engine, seed=42):
     for label in groups:
         groups[label] = [row for row in groups[label] if row[0]["id"] not in duplicates]
     counts["excluded_ambiguous_ids"] = len(duplicates)
-    sizes = {"Poor": 10000, "Fair": 5000, "Good": 5000}
+    digest = hashlib.sha256(Path(archive).read_bytes()).hexdigest()
+    original_population = {label: len(records) for label, records in groups.items()}
+    sizes = LEGACY_SIZES
+    if research_size is not None:
+        if research_size not in RESEARCH_SIZES or digest != OFFICIAL_SHA256:
+            raise ValueError("Research ingestion requires the verified 2025 archive and a supported sample size")
+        exclude_legacy_sample(groups)
+        sizes = {"Poor": research_size * 3 // 10, "Fair": research_size * 35 // 100,
+                 "Good": research_size * 35 // 100}
     if any(len(groups[label]) < n for label, n in sizes.items()):
         raise ValueError(f"Insufficient real source records: { {k: len(v) for k, v in groups.items()} }")
-    digest = hashlib.sha256(Path(archive).read_bytes()).hexdigest()
     source_id = f"fhwa-2025-{digest[:16]}-seed{seed}"
+    if research_size is not None:
+        source_id += f"-fresh-{research_size}"
     details = dict(
         counts,
         ambiguous_ids=sorted(duplicates),
         population={k: len(v) for k, v in groups.items()},
         selected=sizes,
+        original_population=original_population,
+        legacy_sample_excluded=research_size is not None,
         seed=seed,
         method="Within-condition simple random sampling; sorted IDs then Python Random.sample",
         schema_url="https://www.fhwa.dot.gov/bridge/nbi/format.cfm",
@@ -206,6 +230,8 @@ def main():
     p = argparse.ArgumentParser()
     p.add_argument("--archive", type=Path, default=Path("data/2025Del.zip"))
     p.add_argument("--seed", type=int, default=42)
+    p.add_argument("--research-size", type=int, choices=RESEARCH_SIZES,
+                   help="Import a fresh sample excluding the entire original seed-42 sample.")
     args = p.parse_args()
     if not args.archive.exists():
         args.archive.parent.mkdir(parents=True, exist_ok=True)
@@ -217,7 +243,7 @@ def main():
             temporary.replace(args.archive)
         finally:
             temporary.unlink(missing_ok=True)
-    ingest(args.archive, connect(), args.seed)
+    ingest(args.archive, connect(), args.seed, args.research_size)
 
 
 if __name__ == "__main__":

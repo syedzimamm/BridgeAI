@@ -88,15 +88,13 @@ def test_real_counts_provenance():
         pytest.skip("Set BRIDGE_REAL_DATA_TEST=1 after real ingestion")
     engine = db.connect()
     with engine.connect() as c:
-        assert dict(c.execute(select(db.bridges.c.condition, func.count()).group_by(db.bridges.c.condition)).all()) == {
-            "Poor": 10000,
-            "Fair": 5000,
-            "Good": 5000,
-        }
-        assert c.execute(select(func.count()).select_from(db.samples)).scalar() == 20000
-        assert c.execute(select(func.count()).select_from(db.inspections)).scalar() == 20000
         source = c.execute(select(db.provenance)).mappings().one()
         details = json.loads(source["details"])
+        selected = details["selected"]
+        raw_counts = dict(c.execute(select(db.bridges.c.condition, func.count()).group_by(db.bridges.c.condition)).all())
+        assert raw_counts == selected
+        assert c.execute(select(func.count()).select_from(db.samples)).scalar() == sum(selected.values())
+        assert c.execute(select(func.count()).select_from(db.inspections)).scalar() == sum(selected.values())
         assert details["source_rows"] >= 624193
         assert len(source["sha256"]) == 64 and source["vintage"] == 2025
         assert details["population"]["Poor"] >= 10000

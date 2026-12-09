@@ -47,7 +47,7 @@ def test_saved_model():
     meta = json.loads((DATA / "model/metrics.json").read_text())
     splits = json.loads((DATA / "model/splits.json").read_text())
     all_ids = [i for group in splits.values() for i in group]
-    assert len(all_ids) == len(set(all_ids)) == 20000
+    assert len(all_ids) == len(set(all_ids)) == sum(meta["splits"].values())
     assert meta["features"] == FEATURES
     values = validate_features(
         dict(age=50, length_m=30, width_m=10, max_span_m=15, adt=100, spans=2, material="3", design="02"), "m"
