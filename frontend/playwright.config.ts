@@ -1,0 +1,11 @@
+import { defineConfig } from "@playwright/test";
+export default defineConfig({
+  testDir: "e2e",
+  workers: 1,
+  use: {
+    baseURL: "http://127.0.0.1:3000",
+    headless: true,
+    channel: process.env.PLAYWRIGHT_CHANNEL || undefined,
+  },
+  timeout: 60000,
+});

@@ -1,0 +1,327 @@
+{
+  "id": "2026-10-08T22-07-58-138147+00-00",
+  "created_at": "2026-10-08T22:07:58.138147+00:00",
+  "winner": "random_forest",
+  "validation_comparison": {
+    "random_forest": {
+      "precision": 0.5454611716501291,
+      "recall": 0.10699999999999991,
+      "f1": 0.17890519130496438,
+      "pr_auc": 0.3107149961789298,
+      "brier": 0.054978888734797324,
+      "confusion_matrix": [
+        [
+          994,
+          6
+        ],
+        [
+          893,
+          107
+        ]
+      ],
+      "calibration": [
+        {
+          "mean_probability": 0.027827211011173896,
+          "observed_fraction": 0.021067124043297945,
+          "count": 976
+        },
+        {
+          "mean_probability": 0.14257120618707356,
+          "observed_fraction": 0.10813152306193102,
+          "count": 358
+        },
+        {
+          "mean_probability": 0.24367840214730985,
+          "observed_fraction": 0.16677506098612843,
+          "count": 278
+        },
+        {
+          "mean_probability": 0.33663377458957555,
+          "observed_fraction": 0.26941204531606555,
+          "count": 173
+        },
+        {
+          "mean_probability": 0.44080368259337943,
+          "observed_fraction": 0.3576090213116742,
+          "count": 102
+        },
+        {
+          "mean_probability": 0.5529988466158178,
+          "observed_fraction": 0.7988008353876981,
+          "count": 60
+        },
+        {
+          "mean_probability": 0.6800734068933421,
+          "observed_fraction": 0.19500870936603817,
+          "count": 23
+        },
+        {
+          "mean_probability": 0.7272393765712322,
+          "observed_fraction": 1.0,
+          "count": 13
+        },
+        {
+          "mean_probability": 0.844988268842714,
+          "observed_fraction": 1.0,
+          "count": 11
+        },
+        {
+          "mean_probability": 0.916453109968735,
+          "observed_fraction": 1.0,
+          "count": 6
+        }
+      ],
+      "confusion_matrix_note": "Unweighted held-out sample counts: rows actual [not Poor, Poor]; columns predicted"
+    },
+    "gradient_boosting": {
+      "precision": 0.4799400132552284,
+      "recall": 0.09599999999999989,
+      "f1": 0.15999666705596313,
+      "pr_auc": 0.2964908064970951,
+      "brier": 0.05454177319919997,
+      "confusion_matrix": [
+        [
+          993,
+          7
+        ],
+        [
+          904,
+          96
+        ]
+      ],
+      "calibration": [
+        {
+          "mean_probability": 0.029113611843720764,
+          "observed_fraction": 0.028652166688654807,
+          "count": 1151
+        },
+        {
+          "mean_probability": 0.1419847002807103,
+          "observed_fraction": 0.13641038087667218,
+          "count": 381
+        },
+        {
+          "mean_probability": 0.24140118194306728,
+          "observed_fraction": 0.21847209145587138,
+          "count": 214
+        },
+        {
+          "mean_probability": 0.33651865492339483,
+          "observed_fraction": 0.305208474433555,
+          "count": 88
+        },
+        {
+          "mean_probability": 0.4357951064696225,
+          "observed_fraction": 0.49813050872037645,
+          "count": 63
+        },
+        {
+          "mean_probability": 0.5357059351207679,
+          "observed_fraction": 0.5912975205521025,
+          "count": 45
+        },
+        {
+          "mean_probability": 0.6466646195330531,
+          "observed_fraction": 0.3771890489739698,
+          "count": 20
+        },
+        {
+          "mean_probability": 0.7326180042654132,
+          "observed_fraction": 0.3771890489739698,
+          "count": 20
+        },
+        {
+          "mean_probability": 0.8294002908497139,
+          "observed_fraction": 0.40224106286439937,
+          "count": 11
+        },
+        {
+          "mean_probability": 0.922291665614864,
+          "observed_fraction": 1.0,
+          "count": 7
+        }
+      ],
+      "confusion_matrix_note": "Unweighted held-out sample counts: rows actual [not Poor, Poor]; columns predicted"
+    }
+  },
+  "test": {
+    "precision": 0.6097802470238421,
+    "recall": 0.10450000000000526,
+    "f1": 0.17842306595905974,
+    "pr_auc": 0.3005990398839979,
+    "brier": 0.05470990208637222,
+    "confusion_matrix": [
+      [
+        1991,
+        9
+      ],
+      [
+        1791,
+        209
+      ]
+    ],
+    "calibration": [
+      {
+        "mean_probability": 0.035872638322403,
+        "observed_fraction": 0.03488246761236259,
+        "count": 2688
+      },
+      {
+        "mean_probability": 0.14283527253948797,
+        "observed_fraction": 0.2121061170371985,
+        "count": 556
+      },
+      {
+        "mean_probability": 0.25035425400303896,
+        "observed_fraction": 0.261061661046348,
+        "count": 265
+      },
+      {
+        "mean_probability": 0.34804514136152265,
+        "observed_fraction": 0.20419843187111605,
+        "count": 171
+      },
+      {
+        "mean_probability": 0.44826252581541143,
+        "observed_fraction": 0.42000111809268986,
+        "count": 102
+      },
+      {
+        "mean_probability": 0.5579176639874112,
+        "observed_fraction": 0.5695962543176739,
+        "count": 62
+      },
+      {
+        "mean_probability": 0.6407582727333647,
+        "observed_fraction": 0.6407046076748174,
+        "count": 55
+      },
+      {
+        "mean_probability": 0.7680858616782277,
+        "observed_fraction": 0.6958555709943979,
+        "count": 35
+      },
+      {
+        "mean_probability": 0.8450962398733244,
+        "observed_fraction": 0.5335724751935497,
+        "count": 36
+      },
+      {
+        "mean_probability": 0.9554569351378484,
+        "observed_fraction": 0.6611839478419729,
+        "count": 30
+      }
+    ],
+    "confusion_matrix_note": "Unweighted held-out sample counts: rows actual [not Poor, Poor]; columns predicted"
+  },
+  "features": [
+    "age",
+    "length_m",
+    "width_m",
+    "max_span_m",
+    "adt",
+    "spans",
+    "material",
+    "design"
+  ],
+  "bounds": {
+    "age": [
+      1.0,
+      195.0
+    ],
+    "length_m": [
+      6.1,
+      10993.8
+    ],
+    "width_m": [
+      0.0,
+      392.3
+    ],
+    "max_span_m": [
+      0.0,
+      1143.0
+    ],
+    "adt": [
+      0.0,
+      531000.0
+    ],
+    "spans": [
+      0.0,
+      300.0
+    ]
+  },
+  "categories": {
+    "material": [
+      "0",
+      "1",
+      "2",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
+      "9"
+    ],
+    "design": [
+      "00",
+      "01",
+      "02",
+      "03",
+      "04",
+      "05",
+      "06",
+      "07",
+      "08",
+      "09",
+      "10",
+      "11",
+      "12",
+      "13",
+      "14",
+      "15",
+      "16",
+      "17",
+      "19",
+      "20",
+      "21",
+      "22"
+    ]
+  },
+  "importance": {
+    "age": 0.1303793531316537,
+    "length_m": 0.0017067277661696838,
+    "width_m": 0.03886954353455607,
+    "max_span_m": 0.005463535813849303,
+    "adt": 0.03415511139178843,
+    "spans": 0.004612638935958739,
+    "material": 0.06690370610396187,
+    "design": 0.06545744677626639
+  },
+  "splits": {
+    "train": 12000,
+    "validation": 2000,
+    "calibration": 2000,
+    "test": 4000
+  },
+  "source_provenance": [
+    {
+      "id": "fhwa-2025-4c54c1fb2455ce42-seed42",
+      "url": "https://www.fhwa.dot.gov/bridge/nbi/2025Del.zip",
+      "sha256": "4c54c1fb2455ce427f66b2ec306d9aa1665df006c86291cebbe9d8ac8ec54f88",
+      "vintage": 2025,
+      "imported_at": "2026-10-08T21:49:32.246647+00:00",
+      "details": "{\"source_rows\": 624193, \"duplicate_rows\": 2, \"excluded_ambiguous_ids\": 2, \"ambiguous_ids\": [\"25:N100108PDDOTNBI\", \"51:000000000001826\"], \"population\": {\"Fair\": 309727, \"Good\": 272778, \"Poor\": 41684}, \"selected\": {\"Poor\": 10000, \"Fair\": 5000, \"Good\": 5000}, \"seed\": 42, \"method\": \"Within-condition simple random sampling; sorted IDs then Python Random.sample\", \"schema_url\": \"https://www.fhwa.dot.gov/bridge/nbi/format.cfm\", \"rules_url\": \"https://www.fhwa.dot.gov/bridge/britab.cfm\"}"
+    }
+  ],
+  "population_prevalence": 0.06678105509709398,
+  "split_method": "2025 cross-sectional stratified split by unique state + structure ID; no longitudinal evidence",
+  "weighting": "Inverse sample inclusion probabilities in fitting, calibration and metrics; counts unweighted",
+  "limitations": [
+    "Research association only; no collapse probability or engineering certification.",
+    "Single inventory year. Age and traffic are as observed in 2025; not validated for proposed bridges.",
+    "Unmeasured inspection practices, exposure and maintenance confound associations.",
+    "No external, temporal or project-specific validation. Calibration may drift."
+  ],
+  "artifact_sha256": "81ba2383b0ae0d192ff79c6fb7cdd2b56bc9e553779ad086bf71247184d45836"
+}
