@@ -3,6 +3,8 @@ services:
     build:
       context: .
       dockerfile: backend/Dockerfile
+      args:
+        WITH_SEARCH: "1"
     ports: ["127.0.0.1:8010:8000"]
     environment:
       DATA_DIR: /app/data

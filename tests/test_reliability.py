@@ -91,3 +91,17 @@ def test_training_roundtrip_offline(tmp_path, monkeypatch):
     with pytest.raises(ValueError, match="Refusing"):
         train.train()
     engine.dispose()
+
+
+def test_state_search():
+    pytest.importorskip("optuna")
+    from ml.challenge import spatial_search
+
+    x = pd.DataFrame([dict(age=i, length_m=40, width_m=10, max_span_m=20, spans=2, adt=500,
+                           material="3", design="02") for i in range(90)])
+    x.columns = pd.Index(x.columns, dtype=object)
+    winners, log = spatial_search(x, pd.Series([0, 1] * 45), pd.Series([1.] * 90),
+                                  pd.Series(np.repeat(np.arange(9), 10)), 1)
+    assert len(winners) == 2
+    assert len(log["initial_fold_ap"]) == 3
+    assert all(len(rows[0]["scores"]) == 3 for rows in log["trials"].values())

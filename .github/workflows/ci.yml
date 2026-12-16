@@ -15,6 +15,7 @@ jobs:
       - run: pip install -r requirements-dev.txt
       - run: docker compose config -q && docker compose -p bridgeai-v2 -f compose.research.yaml config -q
       - run: ruff check backend ml scripts tests
+      - run: pip install optuna==4.5.0
       - run: pytest -q
       - run: python -m scripts.create_sample_plan
   frontend:
