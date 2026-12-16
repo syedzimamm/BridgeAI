@@ -148,9 +148,7 @@ export default function Home() {
               </Link>
             ))
           ) : (
-            <Empty>
-              Upload a plan to start your first review.
-            </Empty>
+            <Empty>Upload a plan to start your first review.</Empty>
           )}
         </section>
       </div>

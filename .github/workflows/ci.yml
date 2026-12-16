@@ -44,6 +44,34 @@ jobs:
       - run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
         working-directory: frontend
       - run: python -m scripts.create_sample_plan
+      - run: uvicorn backend.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &
+      - run: pnpm dev > /tmp/frontend.log 2>&1 &
+        working-directory: frontend
+      - name: Wait for the frontend and API
+        run: |
+          for i in $(seq 1 60); do
+            if curl -fsS http://127.0.0.1:3000/api/health; then exit 0; fi
+            sleep 2
+          done
+          cat /tmp/backend.log /tmp/frontend.log
+          exit 1
+      - run: pnpm exec playwright test
+        working-directory: frontend
+  research:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: pip install -r requirements-dev.txt
+      - run: corepack enable && corepack prepare pnpm@11.19.0 --activate
+      - run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
+        working-directory: frontend
+      - run: python -m scripts.create_sample_plan
       - name: Verify source archive
         run: |
           mkdir -p data
@@ -67,7 +95,7 @@ jobs:
           done
           cat /tmp/backend.log /tmp/frontend.log
           exit 1
-      - run: BRIDGE_REAL_DATA_TEST=1 pnpm exec playwright test
+      - run: BRIDGE_REAL_DATA_TEST=1 pnpm exec playwright test e2e/model.spec.ts
         working-directory: frontend
       - name: Independent study with state-blocked search
         if: github.event_name == 'workflow_dispatch' || github.head_ref == 'research/bridgeai-reliability-v2'
