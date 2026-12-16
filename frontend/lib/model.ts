@@ -112,6 +112,10 @@ export const models: Record<string, [string, string]> = {
     "Histogram gradient boosting",
     "Builds trees sequentially to improve the current score, using value bins to reduce cost.",
   ],
+  exposure_forest: [
+    "Forest · exposure interactions",
+    "Tests age times log traffic and maximum span relative to average span against the same forest without those terms.",
+  ],
   forest_derived: [
     "Random Forest with ratios",
     "Adds geometric and traffic transformations to the forest's input and changes leaf size and feature subsampling.",

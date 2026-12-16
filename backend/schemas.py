@@ -116,6 +116,7 @@ class CalibrationBin(BaseModel):
 
 
 class Evaluation(BaseModel):
+    ece: float | None = None
     precision: float | None
     recall: float
     f1: float
@@ -187,6 +188,7 @@ class ResearchEvaluation(BaseModel):
 
 
 class ScoreResult(BaseModel):
+    explanation: dict[str, Any] | None = None
     state: str
     reason: str
     probability: float | None = None

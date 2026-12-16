@@ -12,7 +12,7 @@ def load_model(artifact, modified_ns):
     return joblib.load(artifact)
 
 
-def score(values, confirmed, context):
+def score(values, confirmed, context, *, explain_input=False):
     if not confirmed or any(values.get(f) is None for f in FEATURES):
         return dict(
             state="Insufficient information",
@@ -35,7 +35,12 @@ def score(values, confirmed, context):
         return dict(state="Unsupported input", reason="Outside training support: " + ", ".join(outside))
     frame = pd.DataFrame([values], columns=pd.Index(FEATURES, dtype=object))
     p = float(bundle["model"].predict_proba(frame)[0, 1])
+    extra = {}
+    if explain_input and meta.get("reference"):
+        from ml.explain import explain
+        extra["explanation"] = explain(bundle["model"], values, meta["reference"])
     return dict(
+        **extra,
         state="Association estimate",
         probability=p,
         model_id=meta["id"],

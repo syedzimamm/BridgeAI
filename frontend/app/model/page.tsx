@@ -39,7 +39,7 @@ export default function Model() {
     <>
       <PageTitle
         eyebrow="FHWA 2025 INVENTORY"
-        title="The model, explained"
+        title="Model evaluation"
         description="Explore measured performance and estimates of recorded Poor condition."
       />
       <ErrorBox error={summary.error || evaluation.error} />
@@ -112,6 +112,7 @@ export default function Model() {
                   "roc_auc",
                   "brier",
                   "specificity",
+                  "false_negative_rate",
                   "log_loss",
                   "mcc",
                 ] as const
@@ -129,6 +130,12 @@ export default function Model() {
                 ))}
             </div>
             <p>{data.weighting}</p>
+            {data.test.ece != null && (
+              <p>
+                Weighted calibration gap across ten probability bins:{" "}
+                {(data.test.ece * 100).toFixed(2)} percentage points.
+              </p>
+            )}
             <ConfusionMatrix matrix={data.test.confusion_matrix} />
           </section>
           <section className="panel model-panel">

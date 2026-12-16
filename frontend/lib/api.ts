@@ -57,6 +57,12 @@ export type Finding = {
   note: string;
 };
 export type Score = {
+  model_id?: string;
+  explanation?: {
+    reference_probability: number;
+    contributions: Record<string, number>;
+    reference: Record<string, string | number>;
+  };
   state: string;
   reason: string;
   probability?: number;
@@ -99,6 +105,7 @@ export type Bridge = {
   width_m: number | null;
 };
 export type Evaluation = {
+  ece?: number | null;
   precision: number | null;
   accuracy?: number | null;
   balanced_accuracy?: number | null;

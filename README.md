@@ -2,6 +2,10 @@
 
 BridgeAI combines local bridge-document review with a reproducible classification study using the FHWA 2025 National Bridge Inventory. The model estimates association with recorded Poor condition from eight inventory fields. Document findings come from traceable review rules. Structural safety requires a licensed engineer’s assessment.
 
+## Independent research preview
+
+On Windows run `.\start-research.cmd` from this directory to reuse a downloaded 2025 archive and launch on port 3010 with a separate volume. [Setup, archived comparisons and experimental protocol](docs/reliability-v2.md). Results below describe the earlier study. New candidates and selection rules can change them.
+
 ## Run the application
 
 ### Docker

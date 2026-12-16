@@ -110,7 +110,18 @@ def exclude_legacy_sample(groups):
         groups[label] = [row for row in ordered if row[0]["id"] not in reserved]
 
 
-def ingest(archive, engine, seed=42, research_size=None):
+def reserve_study(groups):
+    """After the legacy exclusion, reserve the published 50k seed-57 cohort too."""
+    rng = random.Random(57)
+    for key, n in (("Poor", 15000), ("Fair", 17500), ("Good", 17500)):
+        rows = sorted(groups[key], key=lambda row: row[0]["id"])
+        reserved = {row[0]["id"] for row in rng.sample(rows, n)}
+        groups[key] = [row for row in rows if row[0]["id"] not in reserved]
+
+
+def ingest(archive, engine, seed=42, research_size=None, independent=False):
+    if independent and research_size not in (20000, 50000):
+        raise ValueError("Independent study needs --research-size 20000 or 50000")
     groups = defaultdict(list)
     seen = set()
     duplicates = set()
@@ -162,6 +173,8 @@ def ingest(archive, engine, seed=42, research_size=None):
         if research_size not in RESEARCH_SIZES or digest != OFFICIAL_SHA256:
             raise ValueError("Research ingestion requires the verified 2025 archive and a supported sample size")
         exclude_legacy_sample(groups)
+        if independent:
+            reserve_study(groups)
         sizes = {"Poor": research_size * 3 // 10, "Fair": research_size * 35 // 100,
                  "Good": research_size * 35 // 100}
     if any(len(groups[label]) < n for label, n in sizes.items()):
@@ -169,8 +182,11 @@ def ingest(archive, engine, seed=42, research_size=None):
     source_id = f"fhwa-2025-{digest[:16]}-seed{seed}"
     if research_size is not None:
         source_id += f"-fresh-{research_size}"
+    if independent:
+        source_id += "-independent"
     details = dict(
         counts,
+        study_57_excluded=independent,
         ambiguous_ids=sorted(duplicates),
         population={k: len(v) for k, v in groups.items()},
         selected=sizes,
@@ -232,6 +248,7 @@ def main():
     p.add_argument("--seed", type=int, default=42)
     p.add_argument("--research-size", type=int, choices=RESEARCH_SIZES,
                    help="Import a fresh sample excluding the entire original seed-42 sample.")
+    p.add_argument("--independent", action="store_true", help="Exclude both documented studies.")
     args = p.parse_args()
     if not args.archive.exists():
         args.archive.parent.mkdir(parents=True, exist_ok=True)
@@ -243,7 +260,7 @@ def main():
             temporary.replace(args.archive)
         finally:
             temporary.unlink(missing_ok=True)
-    ingest(args.archive, connect(), args.seed, args.research_size)
+    ingest(args.archive, connect(), args.seed, args.research_size, args.independent)
 
 
 if __name__ == "__main__":

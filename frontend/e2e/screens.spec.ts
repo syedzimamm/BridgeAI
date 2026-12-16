@@ -7,9 +7,9 @@ test("five pages load and produce review screenshots", async ({
   const errors: string[] = [];
   page.on("pageerror", (error) => errors.push(error.message));
   for (const [url, heading] of [
-    ["/", "Bridge intelligence. Grounded in evidence."],
+    ["/", "Bridge inventory"],
     ["/bridges", "Bridge database"],
-    ["/model", "The model, explained"],
+    ["/model", "Model evaluation"],
     ["/reports", "Reports"],
     ["/analyze", "Analyze plans"],
   ]) {
