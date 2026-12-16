@@ -13,6 +13,7 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install -r requirements-dev.txt
+      - run: docker compose config -q && docker compose -p bridgeai-v2 -f compose.research.yaml config -q
       - run: ruff check backend ml scripts tests
       - run: pytest -q
       - run: python -m scripts.create_sample_plan
@@ -43,11 +44,18 @@ jobs:
       - run: pnpm install --frozen-lockfile && pnpm exec playwright install --with-deps chromium
         working-directory: frontend
       - run: python -m scripts.create_sample_plan
+      - name: Verify source archive
+        run: |
+          mkdir -p data
+          curl -fL --connect-timeout 20 --max-time 120 --retry 1 -o data/2025Del.zip https://www.fhwa.dot.gov/bridge/nbi/2025Del.zip
+          echo '4c54c1fb2455ce427f66b2ec306d9aa1665df006c86291cebbe9d8ac8ec54f88  data/2025Del.zip' | sha256sum -c -
       - name: Provision official research data
         run: |
           python -m scripts.ingest_nbi --research-size 50000 --seed 57
           python -m ml.train
           BRIDGE_REAL_DATA_TEST=1 python -m pytest -q
+      - name: Audit experiment artifacts
+        run: python -m scripts.audit_baseline
       - run: uvicorn backend.main:app --host 127.0.0.1 --port 8000 > /tmp/backend.log 2>&1 &
       - run: pnpm dev > /tmp/frontend.log 2>&1 &
         working-directory: frontend
@@ -61,3 +69,12 @@ jobs:
           exit 1
       - run: BRIDGE_REAL_DATA_TEST=1 pnpm exec playwright test
         working-directory: frontend
+      - name: Independent study with state-blocked search
+        if: github.event_name == 'workflow_dispatch' || github.head_ref == 'research/bridgeai-reliability-v2'
+        env:
+          DATA_DIR: /tmp/bridge-independent
+        run: |
+          pip install optuna==4.5.0
+          python -m scripts.ingest_nbi --archive data/2025Del.zip --research-size 20000 --independent --seed 83
+          python -m ml.train --trials 4
+          python -m scripts.audit_baseline
