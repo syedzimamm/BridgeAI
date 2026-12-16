@@ -56,3 +56,38 @@ def test_prediction_artifact_and_explanation(tmp_path, monkeypatch, legacy):
             assert set(e["contributions"]) == set(FEATURES)
             assert e["reference_probability"] + sum(e["contributions"].values()) == pytest.approx(result["probability"])
             assert e["contributions"]["age"] > 0
+
+
+def test_training_roundtrip_offline(tmp_path, monkeypatch):
+    from ml import train
+
+    monkeypatch.setattr(db, "DATA", tmp_path)
+    monkeypatch.setattr(train, "DATA", tmp_path)
+    engine = db.connect(f"sqlite:///{tmp_path / 'fixture.db'}")
+    monkeypatch.setattr(train, "connect", lambda: engine)
+    rng = np.random.default_rng(123)
+    rows, samples = [], []
+    for i in range(20000):
+        age = int(rng.integers(5, 95))
+        label = "Poor" if rng.random() < age / 160 else "Good"
+        rows.append(dict(id=str(i), source_id="fixture", state=str(i % 10), structure_number=str(i),
+                         age=age, adt=i % 1000, material="3", design="02", length_m=45,
+                         width_m=10, max_span_m=15, spans=3, condition=label))
+        samples.append(dict(bridge_id=str(i), label=label, seed=123,
+                            inclusion_probability=.3 if label == "Poor" else .05))
+    with engine.begin() as conn:
+        conn.execute(db.provenance.insert(), dict(id="fixture", vintage=2025, imported_at=db.now(),
+                     url="fixture", sha256="fixture", details=json.dumps(dict(
+                         legacy_sample_excluded=True, study_57_excluded=True))))
+        conn.execute(db.bridges.insert(), rows)
+        conn.execute(db.samples.insert(), samples)
+    report = train.train()
+    assert verify(tmp_path / "model")["model_id"] == report["id"]
+    assert "exposure_forest" in report["validation_comparison"]
+    if report["winner"] != "previous_random_forest":
+        selection = report["selection"]
+        assert selection["challenger"]["pr_auc"] > selection["incumbent"]["pr_auc"]
+        assert selection["challenger"]["brier"] <= selection["incumbent"]["brier"]
+    with pytest.raises(ValueError, match="Refusing"):
+        train.train()
+    engine.dispose()

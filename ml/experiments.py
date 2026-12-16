@@ -30,8 +30,17 @@ def geometry(frame):
     return result
 
 
+def exposure(frame):
+    result = geometry(frame)
+    result["age_log_traffic"] = result.age * result.log_traffic
+    result["span_concentration"] = result.span_length_ratio * result.spans.where(result.spans > 0)
+    return result
+
+
 def pipeline(estimator, derived):
     numeric = NUMERIC + DERIVED if derived else NUMERIC
+    if derived == "exposure":
+        numeric += ["age_log_traffic", "span_concentration"]
     preprocess = ColumnTransformer(
         [
             ("numeric", Pipeline([("fill", SimpleImputer(strategy="median", add_indicator=True)),
@@ -41,6 +50,8 @@ def pipeline(estimator, derived):
         ]
     )
     transform = FunctionTransformer(geometry) if derived else "passthrough"
+    if derived == "exposure":
+        transform = FunctionTransformer(exposure)
     return Pipeline([("features", transform), ("preprocess", preprocess), ("classifier", estimator)])
 
 
@@ -64,6 +75,9 @@ def baseline_candidates():
 
 def tuning_candidates():
     return {
+        "exposure_forest": (
+            RandomForestClassifier(n_estimators=200, min_samples_leaf=8, max_features=0.65,
+                                   n_jobs=JOBS, random_state=SEED), "exposure"),
         "forest_derived": (
             RandomForestClassifier(n_estimators=200, min_samples_leaf=8, max_features=0.65,
                                    n_jobs=JOBS, random_state=SEED), True),
