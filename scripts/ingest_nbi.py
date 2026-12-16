@@ -185,8 +185,8 @@ def ingest(archive, engine, seed=42, research_size=None, independent=False):
     if independent:
         source_id += "-independent"
     details = dict(
-        study_57_excluded=independent,
         counts,
+        study_57_excluded=independent,
         ambiguous_ids=sorted(duplicates),
         population={k: len(v) for k, v in groups.items()},
         selected=sizes,

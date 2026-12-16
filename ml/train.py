@@ -195,7 +195,7 @@ def train(report_path=None, *, budget=0, external=False):
             for name in ("majority", "previous_random_forest")
         }
         final_comparison["selected_model"] = evaluate(y_test, probability, w_test)
-        final_comparison["calibrated_incumbent"] = evaluate(
+        incumbent_test = evaluate(
             y_test, baseline.predict_proba(x.iloc[test])[:, 1], w_test, base_threshold
         )
         importance = permutation_importance(
@@ -216,6 +216,7 @@ def train(report_path=None, *, budget=0, external=False):
         sweep=sweep,
         curves=explored,
         final_comparison=final_comparison,
+        incumbent_test=incumbent_test,
         subgroups=subgroups(frame.iloc[test], y_test.to_numpy(), probability, w_test.to_numpy(), threshold),
     )
     complete = x.iloc[fit].dropna()
@@ -269,6 +270,7 @@ def train(report_path=None, *, budget=0, external=False):
         ))
     if report_path:
         write_json(report_path, report)
+    print("Incumbent", json.dumps(incumbent_test))
     print(json.dumps(dict(winner=winner, threshold=threshold, test=evaluation, splits=report["splits"]), indent=2))
     return report
 

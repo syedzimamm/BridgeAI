@@ -121,9 +121,10 @@ function Effects({ data }: { data: NonNullable<Score["explanation"]> }) {
     <section className="effects">
       <h3>What changed the estimate?</h3>
       <p>
-        Starting estimate for one complete training record:{" "}
-        {(100 * data.reference_probability).toFixed(2)}%. Each bar shows a
-        Shapley contribution in percentage points relative to that record.
+        Reference estimate: {(100 * data.reference_probability).toFixed(2)}%
+      </p>
+      <p>
+        Each bar shows the change in percentage points from one training record.
         Mixed inputs can be unrealistic. These differences are not causal.
       </p>
       {rows.map(([key, value]) => (
