@@ -50,7 +50,7 @@ export default function PredictionForm({ metadata }: { metadata?: Metrics }) {
         Enter eight measured inputs for an existing bridge as of 2025. This form
         returns an association score and does not store the submission.
       </p>
-      <form onSubmit={submit}>
+      <form onSubmit={submit} onChange={() => setScore(undefined)}>
         <div className="model-metrics">
           {Object.entries(featureLabels).map(([key, label]) => {
             const codes = metadata?.categories?.[key];
@@ -103,9 +103,47 @@ export default function PredictionForm({ metadata }: { metadata?: Metrics }) {
               : " · " + (score.probability * 100).toFixed(1) + "%"}
           </h3>
           <p>{score.reason}</p>
+          {score.model_id && <p>Model version {score.model_id}</p>}
+          {score.explanation && <Effects data={score.explanation} />}
           {score.uncertainty && <p>{score.uncertainty}</p>}
         </div>
       )}
+    </section>
+  );
+}
+
+function Effects({ data }: { data: NonNullable<Score["explanation"]> }) {
+  const rows = Object.entries(data.contributions).sort(
+    (a, b) => Math.abs(b[1]) - Math.abs(a[1]),
+  );
+  const max = Math.max(0.001, ...rows.map(([, value]) => Math.abs(value)));
+  return (
+    <section className="effects">
+      <h3>What changed the estimate?</h3>
+      <p>
+        Starting estimate for one complete training record:{" "}
+        {(100 * data.reference_probability).toFixed(2)}%. Each bar shows a
+        Shapley contribution in percentage points relative to that record.
+        Mixed inputs can be unrealistic. These differences are not causal.
+      </p>
+      {rows.map(([key, value]) => (
+        <div className="effect-row" key={key}>
+          <span>
+            {featureLabels[key]}
+            <small>Reference: {data.reference[key]}</small>
+          </span>
+          <div className="effect-track" aria-hidden="true">
+            <i
+              className={value < 0 ? "negative" : "positive"}
+              style={{ width: (50 * Math.abs(value)) / max + "%" }}
+            />
+          </div>
+          <strong>
+            {value > 0 ? "+" : ""}
+            {(100 * value).toFixed(2)} pp
+          </strong>
+        </div>
+      ))}
     </section>
   );
 }

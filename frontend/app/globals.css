@@ -4,9 +4,9 @@
   --bg: #0c0f18;
   --panel: #131722;
   --line: #242938;
-  --muted: #8792aa;
+  --muted: #a1aec1;
   --text: #e8eaf2;
-  --purple: #b49afa;
+  --purple: #79d6ce;
 }
 * {
   box-sizing: border-box;
@@ -98,7 +98,7 @@ small {
 .brand-icon {
   display: grid;
   place-items: center;
-  background: #8c6adb;
+  background: #12665e;
   color: white;
   border-radius: 9px;
   width: 37px;
@@ -106,7 +106,7 @@ small {
   margin-right: 3px;
 }
 .brand-ai {
-  color: #b99df9;
+  color: #91ddd0;
   margin-left: -5px;
 }
 .workspace-label {
@@ -126,8 +126,8 @@ small {
   font-size: 13px;
 }
 .nav.active {
-  background: #282039;
-  color: #cab3ff;
+  background: #17373c;
+  color: #acede4;
 }
 .active-dot {
   height: 6px;
@@ -220,9 +220,9 @@ footer {
   align-items: center;
   justify-content: center;
   gap: 9px;
-  border: 1px solid #b69af9;
-  background: #aa87ef;
-  color: #160e26;
+  border: 1px solid #91ddd0;
+  background: #91ddd0;
+  color: #092d31;
   border-radius: 7px;
   padding: 10px 16px;
   font-weight: 600;
@@ -1051,8 +1051,8 @@ li {
   margin-top: 16px;
 }
 .model-sections [aria-pressed="true"] {
-  border-color: #ae9aff;
-  color: #ded4ff;
+  border-color: #84d8ca;
+  color: #b2f4e8;
 }
 .model-panel h2 {
   margin: 0 0 10px;
@@ -1107,7 +1107,7 @@ li {
   width: 100%;
 }
 .model-panel input[type="range"] {
-  accent-color: #ae9aff;
+  accent-color: #84d8ca;
   display: block;
   min-height: 40px;
 }
@@ -1135,5 +1135,57 @@ li {
 @media (max-width: 1050px) {
   .model-evaluation-grid {
     grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+.effects {
+  margin-top: 24px;
+  max-width: 820px;
+}
+.effect-row {
+  display: grid;
+  grid-template-columns: 2fr 3fr 92px;
+  gap: 14px;
+  align-items: center;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.effect-row small {
+  display: block;
+}
+.effect-row strong {
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+}
+.effect-track {
+  position: relative;
+  height: 18px;
+  background: linear-gradient(
+    to right,
+    transparent 49.7%,
+    #8795a7 50%,
+    transparent 50.3%
+  );
+}
+.effect-track i {
+  top: 4px;
+  height: 10px;
+  position: absolute;
+}
+.effect-track .positive {
+  left: 50%;
+  background: #e9b261;
+}
+.effect-track .negative {
+  right: 50%;
+  background: #71c9c4;
+}
+@media (max-width: 620px) {
+  .effect-row {
+    grid-template-columns: 1fr auto;
+  }
+  .effect-track {
+    grid-column: 1 / -1;
+    grid-row: 2;
   }
 }

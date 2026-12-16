@@ -23,9 +23,9 @@ export default function Home() {
   return (
     <>
       <PageTitle
-        eyebrow="YOUR WORKSPACE, AT A GLANCE"
-        title="Bridge intelligence. Grounded in evidence."
-        description="Explore real bridge records and bring clarity to your plan review."
+        eyebrow="FHWA 2025"
+        title="Bridge inventory"
+        description="Review a drawing or inspect the condition sample."
         action={
           <Link className="button" href="/analyze">
             Analyze a plan <ArrowUpRight size={17} />
@@ -36,7 +36,7 @@ export default function Home() {
       <section className="stats">
         <div className="stat">
           <Database />
-          <span>Real bridge records</span>
+          <span>Inventory records</span>
           <strong>{data ? data.total.toLocaleString() : "—"}</strong>
           <small>Reproducible FHWA sample</small>
         </div>
@@ -50,7 +50,7 @@ export default function Home() {
         </div>
         <div className="stat">
           <ShieldCheck />
-          <span>Held-out PR-AUC</span>
+          <span>Test average precision</span>
           <strong>
             {model.data?.test ? model.data.test.pr_auc.toFixed(3) : "—"}
           </strong>
