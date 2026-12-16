@@ -149,8 +149,7 @@ export default function Home() {
             ))
           ) : (
             <Empty>
-              No documents yet. Upload a plan to begin an evidence-backed
-              review.
+              Upload a plan to start your first review.
             </Empty>
           )}
         </section>
@@ -158,7 +157,7 @@ export default function Home() {
       <div className="notice">
         <ShieldCheck size={20} />
         <div>
-          <strong>A review aid, with clear boundaries.</strong>
+          <strong>How to read these results</strong>
           <p>
             Document conflicts and missing information are distinct from
             structural hazards. No automated result certifies a bridge as safe.
