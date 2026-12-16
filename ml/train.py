@@ -19,7 +19,8 @@ from sqlalchemy import select
 from threadpoolctl import threadpool_limits
 
 from backend.db import DATA, bridges, connect, models, now, provenance, samples
-from ml.evaluate import evaluate, operating_metrics
+from ml.evaluate import confidence_intervals, evaluate, operating_metrics
+from ml.challenge import external_candidates, spatial_search
 from ml.experiments import JOBS, SEED, baseline_candidates, pipeline, tuning_candidates
 from ml.features import CATEGORICAL, FEATURES, NUMERIC
 
@@ -63,9 +64,9 @@ def curves(y, probability, weights):
     )
 
 
-def trials(x, y, weight, fit, val):
+def trials(x, y, weight, fit, val, extra=None):
     results, fitted = {}, {}
-    candidates = {**baseline_candidates(), **tuning_candidates()}
+    candidates = {**baseline_candidates(), **tuning_candidates(), **(extra or {})}
     for name, (estimator, derived) in candidates.items():
         candidate = pipeline(estimator, derived)
         start = perf_counter()
@@ -79,7 +80,7 @@ def trials(x, y, weight, fit, val):
             training_seconds=training,
             inference_ms_per_1000=inference * 1_000_000 / len(val),
             derived=derived,
-            parameters=estimator.get_params(),
+            parameters=json.loads(json.dumps(estimator.get_params(), default=str).replace(": NaN", ": null")),
         )
         fitted[name] = candidate
         print(f"{name}: validation AP {results[name]['pr_auc']:.4f} ({training:.1f}s fit)", flush=True)
@@ -128,7 +129,7 @@ def write_json(path, value):
     temporary.replace(path)
 
 
-def train(report_path=None):
+def train(report_path=None, *, budget=0, external=False):
     started = perf_counter()
     engine = connect()
     with engine.connect() as c:
@@ -139,6 +140,15 @@ def train(report_path=None):
     if len(sources) != 1 or not json.loads(sources[0]["details"]).get("legacy_sample_excluded"):
         raise ValueError("Use a fresh DATA_DIR and ingest with --research-size to preserve holdout independence.")
 
+    details = json.loads(sources[0]["details"])
+    if details.get("study_57_excluded") and (DATA / "model" / "pipeline.joblib").exists():
+        raise ValueError("Refusing to replace an existing independent experiment. Use a new DATA_DIR.")
+    if (budget or external) and not details.get("study_57_excluded"):
+        raise ValueError("Use --independent on a separate research volume for challenger experiments")
+    if not 0 <= budget <= 30:
+        raise ValueError("Use 0 to 30 trials per family")
+    if not frame.inclusion_probability.between(0, 1, inclusive="right").all():
+        raise ValueError("Invalid sample inclusion probabilities")
     x = frame[FEATURES].copy()
     x.columns = pd.Index(FEATURES, dtype=object)
     x[CATEGORICAL] = x[CATEGORICAL].replace("", np.nan)
@@ -147,9 +157,27 @@ def train(report_path=None):
     split = partition(y)
     fit, val, cal, select_cal, threshold_set, test = (split[name] for name in PARTITIONS)
     with threadpool_limits(limits=JOBS):
-        winner, fitted, comparison = trials(x, y, weight, fit, val)
+        extra = external_candidates() if external else {}
+        search = {}
+        if budget:
+            tuned, search = spatial_search(x.iloc[fit], y.iloc[fit], weight.iloc[fit], frame.state.iloc[fit], budget)
+            extra.update(tuned)
+        winner, fitted, comparison = trials(x, y, weight, fit, val, extra)
+        incumbent = "previous_random_forest"
+        if comparison[winner]["pr_auc"] <= comparison[incumbent]["pr_auc"]:
+            winner = incumbent
         model, method, calibration_comparison = calibrate(fitted[winner], x, y, weight, cal, select_cal)
 
+        # Require a calibrated win in both ranking and reliability on development data.
+        baseline, base_method, base_comparison = calibrate(fitted[incumbent], x, y, weight, cal, select_cal)
+        candidate = calibration_comparison[method]
+        control = base_comparison[base_method]
+        proposed = winner
+        if candidate["pr_auc"] <= control["pr_auc"] or candidate["brier"] > control["brier"]:
+            winner, model, method, calibration_comparison = incumbent, baseline, base_method, base_comparison
+        base_scores = baseline.predict_proba(x.iloc[threshold_set])[:, 1]
+        base_sweep = threshold_sweep(y.iloc[threshold_set], base_scores, weight.iloc[threshold_set])
+        base_threshold = max(base_sweep, key=lambda point: (point["f1"], point["threshold"]))["threshold"]
         threshold_scores = model.predict_proba(x.iloc[threshold_set])[:, 1]
         y_threshold, w_threshold = y.iloc[threshold_set], weight.iloc[threshold_set]
         sweep = threshold_sweep(y_threshold, threshold_scores, w_threshold)
@@ -167,6 +195,9 @@ def train(report_path=None):
             for name in ("majority", "previous_random_forest")
         }
         final_comparison["selected_model"] = evaluate(y_test, probability, w_test)
+        final_comparison["calibrated_incumbent"] = evaluate(
+            y_test, baseline.predict_proba(x.iloc[test])[:, 1], w_test, base_threshold
+        )
         importance = permutation_importance(
             model, x.iloc[test], y_test, n_repeats=3, scoring="average_precision",
             sample_weight=w_test.to_numpy(), random_state=SEED,
@@ -187,7 +218,13 @@ def train(report_path=None):
         final_comparison=final_comparison,
         subgroups=subgroups(frame.iloc[test], y_test.to_numpy(), probability, w_test.to_numpy(), threshold),
     )
+    complete = x.iloc[fit].dropna()
+    reference = json.loads(complete.iloc[0].to_json()) if len(complete) else None
     report = dict(
+        reference=reference,
+        bootstrap_95_percent=confidence_intervals(y_test.to_numpy(), probability, w_test.to_numpy(), threshold),
+        selection=dict(proposed=proposed, challenger=candidate, incumbent=control, incumbent_method=base_method),
+        search=search,
         id=identifier, created_at=created, winner=winner, validation_comparison=comparison, test=evaluation,
         test_unweighted=evaluate(y_test, probability, threshold=threshold),
         features=FEATURES, bounds=bounds, categories=categories,
@@ -239,5 +276,7 @@ def train(report_path=None):
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--report", type=Path, help="Write a compact machine-readable report without predictions.")
+    parser.add_argument("--trials", type=int, default=0, help="Optuna budget per finalist, optional")
+    parser.add_argument("--external", action="store_true", help="Also benchmark XGBoost, LightGBM and CatBoost")
     args = parser.parse_args()
-    train(args.report)
+    train(args.report, budget=args.trials, external=args.external)

@@ -264,7 +264,7 @@ def model_predict(payload: AnalyzeRequest):
         values = validate_features(payload.values, payload.units)
     except (ValueError, TypeError) as error:
         raise HTTPException(422, str(error)) from error
-    return score(values, payload.confirmed, payload.context)
+    return score(values, payload.confirmed, payload.context, explain_input=True)
 
 
 

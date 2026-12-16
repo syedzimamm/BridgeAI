@@ -44,7 +44,10 @@ def evaluate(y, probability, weights=None, threshold=0.5):
                     count=int(mask.sum()),
                 )
             )
+    ece = sum(w[bins == i].sum() * abs(np.average(p[bins == i] - y[bins == i], weights=w[bins == i]))
+              for i in np.unique(bins)) / w.sum()
     return dict(
+        ece=float(ece),
         **operating_metrics(y, p, w, threshold),
         threshold=threshold,
         pr_auc=float(average_precision_score(y, p, sample_weight=w)),
